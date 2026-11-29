@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS5 Link — Setup Guide</title>
+<style>
+:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px}h1{font-size:42px;line-height:1.1;margin-bottom:8px}h2{margin-top:36px}table{border-collapse:collapse;width:100%}td,th{padding:10px 14px;text-align:left;border-bottom:1px solid #8885}code{font-size:.95em}aside{border-left:4px solid #2584e8;padding:10px 18px;background:#2584e810}li{margin:10px 0}.sub{color:#888}a{color:#328fe8}
+</style>
+<h1>PS5 Link</h1><p class="sub">Apple Silicon · macOS 12 or later · Version 1.7</p>
+<p>Share a Mac’s Wi-Fi connection with a PlayStation through a USB-C monitor’s Ethernet port, a USB Ethernet adapter, or built-in Ethernet. No phone, Windows PC, third-party driver, or Terminal window is required.</p>
+<aside><strong>Connection:</strong> Wi-Fi → Mac → USB-C monitor/adapter → Ethernet cable → PS5.</aside>
+<h2>First use on any Mac</h2>
+<ol>
+<li>Copy <strong>PS5 Link.app</strong> to Applications, or any permanent local folder. Keep the entire app bundle together. No Python, Homebrew or Xcode installation is needed.</li>
+<li>Connect the Mac to working Wi-Fi. Connect the monitor’s USB upstream port to the Mac, then connect an Ethernet cable from the monitor/adapter to the PS5. Turn on the PS5.</li>
+<li>Open PS5 Link. Leave the Ethernet setting on <strong>Automatic</strong> and select <strong>Start Sharing</strong>. It chooses the single connected Ethernet port that is not already serving another network. If more than one port qualifies, choose the PS5 port from the list. On first use, approve the background service in the native macOS administrator prompt. Later Start/Stop clicks do not ask again. Your password is never stored.</li>
+<li>On PS5, go to <strong>Settings → Network → Settings → Set Up Internet Connection</strong>. Set up Wired LAN and open its Advanced Settings. Enter the values below.</li>
+<li>Run <strong>Test Internet Connection</strong> on the PS5. “Sharing active” in the app confirms local routing is configured; the PS5 test confirms internet access.</li>
+</ol>
+<table><tr><th>PS5 setting</th><th>Value</th></tr><tr><td>IP address settings</td><td>Manual</td></tr><tr><td>IP address</td><td><code>192.168.73.2</code></td></tr><tr><td>Subnet mask</td><td><code>255.255.255.0</code></td></tr><tr><td>Default gateway</td><td><code>192.168.73.1</code></td></tr><tr><td>DNS settings</td><td>Manual</td></tr><tr><td>Primary / secondary DNS</td><td><code>1.1.1.1</code> / <code>8.8.8.8</code></td></tr><tr><td>MTU / Proxy</td><td>Automatic / Do Not Use</td></tr></table>
+<h2>If you used the old Terminal scripts</h2>
+<p>Press <strong>Return in the old sharing script’s Terminal window</strong> once to stop it. Then click Start Sharing in this app. Your existing PS5 IP settings stay the same. The app deliberately refuses to run over the old script.</p>
+<h2>Everyday use</h2>
+<ul><li>Use the <strong>PS5 menu-bar icon</strong> or the app window to Start or Stop. Start and Stop use the service approved during setup. A replacement app build may need approval again; normal use and a Mac restart do not.</li>
+<li>Opening another copy brings the existing app window forward; only one menu-bar icon is created. You can close the app window. The menu-bar controls remain available. If you quit, choose whether to stop sharing or keep it running in the background.</li>
+<li>The service prevents idle sleep while enabled. Keep the Mac powered and its lid open. The display can turn off. Forced sleep or closing the lid can still interrupt the connection.</li>
+<li>macOS network-change notifications put sharing into a waiting state when a cable disconnects or Wi-Fi is lost. In Automatic mode it resumes when a suitable Ethernet connection and Wi-Fi return, including a replacement adapter. A connected current adapter is kept stable. If multiple new ports qualify, it waits for you to choose one. A manually selected adapter is followed by its hardware address even if macOS changes its interface number.</li>
+<li>After a Mac restart, open PS5 Link and click Start again. Sharing does not start automatically at boot; the previously approved controller remains available.</li>
+<li>A monitor with a USB switch/KVM must keep its USB upstream connection assigned to the Mac, even if its display input is switched to the PS5.</li></ul>
+<h2>Reading the speeds</h2>
+<p><strong>To PS5</strong> is the Ethernet transmit rate; <strong>From PS5</strong> is the receive rate. These are live interface counters, including protocol overhead. Counters are sampled only while the app window or its menu is visible; hidden or stopped, there is no speed-sampling timer. They are not a speed test and may include other traffic if more than the PS5 is connected. 1 MB/s is approximately 8 Mbps.</p>
+<h2>Limits and troubleshooting</h2>
+<ul><li><strong>NAT Type 3:</strong> downloads may work normally. This app does not promise Type 2 or change university/ISP NAT restrictions.</li>
+<li><strong>VPN:</strong> Wi-Fi must carry the internet route. A VPN that changes that route pauses sharing; configure or disconnect that VPN yourself if appropriate. Split-tunnel VPNs may coexist.</li>
+<li><strong>Existing network:</strong> connect the selected Ethernet port directly to the PS5, not a campus or home LAN. The app refuses to take over an adapter with an existing usable IPv4 address.</li>
+<li><strong>Subnet conflict:</strong> if the Mac already uses <code>192.168.73.0/24</code> elsewhere, the app stops with an explanation. This version uses a fixed subnet; it does not silently change the PS5 settings.</li>
+<li><strong>Service or cleanup error:</strong> click Stop, then Start. Diagnostics shows local service messages. A Mac restart clears this session’s temporary setup if normal cleanup fails.</li>
+<li><strong>Returning PS5 to ordinary Ethernet:</strong> restore Automatic IP and DNS settings on that PS5 connection.</li></ul>
+<h2>Sharing this app with a friend</h2>
+<p>Send <strong>PS5 Link 1.7 — Apple Silicon.zip</strong>. Your friend extracts it and follows the first-use steps. Adapter names and interface numbers are detected on their own Mac; no personal Wi-Fi credentials, account details, or hardware addresses are bundled.</p>
+<p>This is a locally built, ad-hoc-signed app, not an Apple-notarized commercial release. On another Mac, Gatekeeper may require the owner to approve its first launch through macOS Privacy &amp; Security. Do not disable Gatekeeper globally. The included source and build instructions allow an independent local rebuild.</p>
+<h2>What changes on the Mac</h2>
+<p>While enabled, PS5 Link adds a temporary Ethernet IP address, enables IPv4 routing, and places a NAT rule for <code>192.168.73.2</code> in its own PF anchor. It does not replace the main firewall rules, change the Wi-Fi credentials, or install a VPN. A root-owned session helper is managed by launchd and is restarted if it exits unexpectedly. A small native SystemConfiguration observer reports network changes; a once-per-minute health check covers changes to PF and forwarding. The app does not implement a proxy, VPN, DHCP server, or packet-forwarding engine. Start and Stop are serialized. Session files live under <code>/private/var/run/local.ps5link.session</code>. A tiny controller in <code>/Library/PrivilegedHelperTools/local.ps5link.controller</code> is launched on demand by macOS and exits after 15 seconds idle. Its socket accepts only the approved build and the approving user while logged into the console. It can only check readiness, start sharing on a validated adapter, or stop sharing. It cannot run arbitrary commands. The root-owned launch configuration is <code>/Library/LaunchDaemons/local.ps5link.controller.plist</code>. Sharing does not automatically start after reboot.</p><p>To uninstall the service, choose <strong>PS5 Link → Remove Background Service…</strong>. This stops sharing and removes the installed controller; macOS asks for administrator approval for removal.</p>
+<p>Stop removes the app’s NAT rule and IP alias, releases its PF reference, and restores the original forwarding setting unless macOS Internet Sharing was enabled separately. The approved controller remains registered until removed through the app menu. To uninstall fully, use Remove Background Service, then delete the app. There is no telemetry or external update service.</p>
+<p class="sub">Built for a single directly connected PS5. Requires an administrator account and macOS permission to change local networking. Apple Silicon build; Intel Macs are not supported by this package.</p>
+</html>
