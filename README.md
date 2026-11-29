@@ -2,6 +2,7 @@
 
 A lightweight, native macOS app that shares your Mac’s Wi-Fi with a PlayStation 5 through Ethernet.
 
+[![Build and test](https://github.com/hubgit1899/ps5-link/actions/workflows/ci.yml/badge.svg)](https://github.com/hubgit1899/ps5-link/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ```mermaid
@@ -75,7 +76,7 @@ bash build.sh
 
 The app is written to `build/PS5 Link.app`. The build also runs the automated tests and verifies the code signature. It does **not** install the privileged service or modify live network settings. No package-manager dependencies are required.
 
-A prepared GitHub Actions workflow is included at `docs/github-actions.yml`. Automated builds are not enabled yet; the release has been built and tested locally.
+GitHub Actions builds, tests, and packages changes on an Apple Silicon runner for pushes and pull requests.
 
 To create a distributable archive after building:
 
