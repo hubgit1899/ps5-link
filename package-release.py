@@ -27,8 +27,7 @@ with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
             z.write(p, root + 'PS5 Link.app/' + p.relative_to(app).as_posix())
     for p in source:
         z.write(p, root + 'Source/' + p.relative_to(repo).as_posix())
-    for name in ('LICENSE', 'Setup Guide.html'):
-        z.write(repo / name, root + name)
+    z.write(repo / 'LICENSE', root + 'LICENSE')
 with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
     executable = z.getinfo(root + 'PS5 Link.app/Contents/MacOS/PS5Link')

@@ -1,13 +1,19 @@
 # PS5 Link
 
-A lightweight, native macOS app that shares your Mac’s Wi-Fi with a PlayStation 5 through Ethernet.
+A native macOS app that shares your Mac’s Wi-Fi with a PS5 over Ethernet. Built for campus setups where the Mac can join enterprise Wi-Fi such as eduroam but the console cannot connect directly.
 
 [![Build and test](https://github.com/hubgit1899/ps5-link/actions/workflows/ci.yml/badge.svg)](https://github.com/hubgit1899/ps5-link/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+## Why PS5 Link exists
+
+The Mac was online on campus Wi-Fi, but the PS5 needed a wired connection. macOS Internet Sharing refused to share that connection because it was protected by 802.1X, the authentication used by networks such as eduroam.
+
+PS5 Link uses the Mac’s existing Wi-Fi connection and routes traffic to a single directly connected PS5 through Ethernet. The Mac still signs in to eduroam as usual. The PS5 uses a manual wired configuration provided in the app. Use PS5 Link on networks that allow you to share the connection.
+
 ```mermaid
 flowchart LR
-    WiFi[Wi-Fi internet] --> Mac[Mac running PS5 Link]
+    WiFi[Enterprise Wi-Fi or eduroam] --> Mac[Mac running PS5 Link]
     Mac --> Ethernet[USB-C monitor or Ethernet adapter]
     Ethernet --> PS5[PlayStation 5]
 ```
@@ -17,6 +23,7 @@ flowchart LR
 - **Automatic Ethernet selection:** picks a suitable connected port instead of relying on saved interface numbers.
 - **Reconnects automatically:** follows adapter renumbering and replacement, including while the app window is closed.
 - **Native menu-bar controls:** status, live transfer rates, a small traffic graph, and Start/Stop.
+- **Native Setup Guide:** cable and PS5 instructions with copyable network settings, available offline from the window or menu bar.
 - **One setup approval:** a small, authenticated background service handles subsequent Start/Stop requests.
 - **Uses macOS networking:** kernel forwarding, scoped PF NAT rules, launchd, and SystemConfiguration notifications. No proxy, VPN engine, or third-party runtime.
 
@@ -33,32 +40,15 @@ Intel Macs are not supported by the packaged build. macOS Internet Sharing must 
 
 ## Install
 
-1. Download the Apple Silicon ZIP from [Releases](https://github.com/hubgit1899/ps5-link/releases/latest), preferably using Safari or Chrome.
-2. Extract it with Archive Utility and copy **PS5 Link.app** to Applications.
-3. Connect the monitor/adapter and PS5 Ethernet cable. Turn on the PS5.
-4. Open PS5 Link, leave **Automatic** selected, and click **Start Sharing**.
-5. Approve the initial macOS administrator prompt.
+Download the Apple Silicon ZIP from [Releases](https://github.com/hubgit1899/ps5-link/releases/latest), preferably using Safari or Chrome. Extract it and move **PS5 Link.app** to Applications. Open the app and click **Setup Guide…** to follow the Mac and PS5 steps. The same steps are available in the [written setup guide](docs/setup.md).
 
 **Current releases are ad-hoc signed, not Developer ID signed or notarized.** macOS may require an owner-approved first launch. See [installation troubleshooting](docs/troubleshooting.md). Replacing the app with a new build requires one service-update approval because authorization is pinned to the exact approved executable; routine Start/Stop does not.
 
-### Configure the PS5 once
-
-Go to **Settings → Network → Settings → Set Up Internet Connection → Wired LAN → Advanced Settings**.
-
-| Setting | Value |
-| --- | --- |
-| IP address | Manual: `192.168.73.2` |
-| Subnet mask | `255.255.255.0` |
-| Default gateway | `192.168.73.1` |
-| DNS | Manual: `1.1.1.1` and `8.8.8.8` |
-| MTU | Automatic |
-| Proxy | Do Not Use |
-
-Run **Test Internet Connection** on the PS5. “Sharing is on” confirms the Mac’s local setup; the console test confirms internet access.
-
 ## Everyday use
 
-Keep the Mac powered and its lid open. The display may turn off. Closing the app window leaves the menu-bar controls available; quitting offers a choice to stop sharing or keep it running. Sharing ends at the next Mac restart.
+Keep the Mac powered and its lid open during downloads. PS5 Link already prevents idle system sleep during a sharing session, and the display may turn off. See [sleep and Keep Awake](docs/setup.md#downloads-and-sleep).
+
+Closing the app window leaves the menu-bar controls available. Quitting offers a choice to stop sharing or keep it running. After a Mac restart, open PS5 Link and click **Start Sharing** again.
 
 The displayed rates are Ethernet traffic, including overhead, not an internet speed test. Downloads to the PS5 appear as traffic sent by the Mac.
 
@@ -84,12 +74,12 @@ To create a distributable archive after building:
 python3 package-release.py
 ```
 
-The ZIP and SHA-256 checksum are written to `dist/`. The archive includes the app, setup guide, MIT license, and public source.
+The ZIP and SHA-256 checksum are written to `dist/`. The archive includes the app with its native Setup Guide, MIT license, and public source.
 
 ## Scope and known limitations
 
 - Intended for one directly connected PS5 and a Wi-Fi uplink. Existing Ethernet networks and conflicting use of `192.168.73.0/24` are rejected.
-- University/ISP NAT Type 3 is outside this app’s control; it does not promise Type 2 or unrestricted online gaming.
+- A working Mac internet connection is required. The Mac still handles Wi-Fi authentication, and the university or ISP still controls upstream NAT and firewall behavior.
 - VPN routes that replace the Wi-Fi internet route pause sharing.
 - An intermittent menu dismissal issue has been reported. Restarting the UI recovered it, but a permanent cause/fix has not been established.
 - The service installer uses the older launchd installation approach for macOS 12 compatibility. Migration to `SMAppService` and Developer ID/notarized distribution remain future work.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8
+
+- Open the offline Setup Guide in a native window from the main app or controller menu.
+- Show the complete PS5 wired settings with individual address copy buttons and Copy All Settings.
+- Explain the eduroam and 802.1X use case in the README, with a focused setup guide and sleep troubleshooting.
+
 ## 1.7
 
 - Make Automatic Ethernet selection the default; inactive remembered ports no longer override a connected port.

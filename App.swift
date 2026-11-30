@@ -131,18 +131,15 @@ final class CardView: NSView {
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     var window: NSWindow!
+    private lazy var setupGuide = SetupGuideController()
     var statusItem: NSStatusItem!
     var statusLabel = NSTextField(labelWithString: "Sharing is off")
     var detailLabel = NSTextField(wrappingLabelWithString: "")
     var downloadValue = NSTextField(labelWithString: "—")
     var uploadValue = NSTextField(labelWithString: "—")
     var statusDot = NSImageView()
-    var setupSection = NSStackView()
-    var setupToggle = NSButton()
-    var setupExpanded = false
     var lastIndicator: LinkIndicator?
     var busyAction = ""
-    var copiedButton = NSButton()
     var adapterPopup = NSPopUpButton(frame: .zero, pullsDown: false)
     var refreshButton = NSButton()
     var startButton = NSButton()
@@ -280,7 +277,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     func buildWindow() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 490, height: 465),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 490, height: 428),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         window.title = "PS5 Link"
         window.titlebarAppearsTransparent = true
@@ -353,48 +350,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         adapterGroup.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         adapterRow.widthAnchor.constraint(equalTo: adapterGroup.widthAnchor).isActive = true
 
-        setupToggle = quietButton("PS5 setup · one time", action: #selector(toggleSetup))
-        setupToggle.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)
-        setupToggle.imagePosition = .imageLeading
-        setupToggle.setAccessibilityLabel("Show or hide one-time PS5 network settings")
-        stack.addArrangedSubview(setupToggle)
-        setupSection = column([], spacing: 8)
-        let help = label("On your PS5, open Wired LAN → Advanced Settings.", size: 11)
-        help.textColor = .secondaryLabelColor
-        setupSection.addArrangedSubview(help)
-        for (key, value) in [("IP address", "192.168.73.2"), ("Subnet mask", "255.255.255.0"), ("Gateway", "192.168.73.1"), ("DNS", "1.1.1.1  /  8.8.8.8"), ("MTU / Proxy", "Automatic / Do Not Use")] {
-            let name = label(key, size: 11); name.textColor = .secondaryLabelColor
-            name.widthAnchor.constraint(equalToConstant: 100).isActive = true
-            let val = label(value, size: 11)
-            val.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-            setupSection.addArrangedSubview(row([name, val], spacing: 12))
-        }
-        copiedButton = quietButton("Copy settings", action: #selector(copySettings))
-        setupSection.addArrangedSubview(copiedButton)
-        setupSection.isHidden = true
-        stack.addArrangedSubview(setupSection)
-        setupSection.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        stack.detachesHiddenViews = true
-
-        let foot = row([quietButton("Setup guide", action: #selector(openGuide)), quietButton("Diagnostics", action: #selector(openDiagnostics))], spacing: 16)
+        let foot = row([quietButton("Setup Guide…", action: #selector(openGuide)), quietButton("Diagnostics", action: #selector(openDiagnostics))], spacing: 16)
         stack.addArrangedSubview(foot)
         let note = label("Keep your Mac powered and its lid open while sharing.", size: 10)
         note.textColor = .tertiaryLabelColor
         stack.addArrangedSubview(note)
     }
-    @objc func toggleSetup() {
-        setupExpanded.toggle()
-        setupSection.isHidden = !setupExpanded
-        setupToggle.image = NSImage(systemSymbolName: setupExpanded ? "chevron.down" : "chevron.right", accessibilityDescription: nil)
-        setupToggle.setAccessibilityValue(setupExpanded ? "Expanded" : "Collapsed")
-        var frame = window.frame
-        let height: CGFloat = setupExpanded ? 630 : 465
-        let target = height + (window.frame.height - window.contentLayoutRect.height)
-        frame.origin.y -= target - frame.height
-        frame.size.height = target
-        window.setFrame(frame, display: true)
-    }
-
     func buildMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: 30)
         statusItem.button?.title = ""
@@ -462,6 +423,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         quickMenu.addItem(panelAction)
         let settings = NSMenuItem(title: "Open PS5 Link…", action: #selector(showWindow), keyEquivalent: "")
         settings.target = self; quickMenu.addItem(settings)
+        let guide = NSMenuItem(title: "Setup Guide…", action: #selector(openGuide), keyEquivalent: "")
+        guide.target = self
+        quickMenu.addItem(guide)
         quickMenu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit PS5 Link…", action: #selector(quitApp), keyEquivalent: "")
         quit.target = self; quickMenu.addItem(quit)
@@ -720,15 +684,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
-    @objc func copySettings() {
-        copiedButton.title = "Copied ✓"
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.copiedButton.title = "Copy settings" }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString("PS5 → Settings → Network → Settings → Set Up Internet Connection → Wired LAN → Advanced Settings\nIP Address: Manual, 192.168.73.2\nSubnet Mask: 255.255.255.0\nDefault Gateway: 192.168.73.1\nDNS: Manual, 1.1.1.1 and 8.8.8.8\nMTU: Automatic\nProxy: Do Not Use", forType: .string)
-    }
     @objc func openGuide() {
-        if let path = Bundle.main.url(forResource: "Setup Guide", withExtension: "html") { NSWorkspace.shared.open(path) }
+        quickMenu.cancelTracking()
+        activateApp()
+        setupGuide.showWindow(nil)
     }
+
     @objc func openDiagnostics() {
         let state = (try? String(contentsOfFile: sessionPath + "/status", encoding: .utf8)) ?? "No app session has started."
         let log = (try? String(contentsOfFile: sessionPath + "/worker.log", encoding: .utf8)) ?? "No worker log yet."

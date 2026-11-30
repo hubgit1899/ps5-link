@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 OUT="${1:-$PWD/build/PS5 Link.app}"
 mkdir -p "$OUT/Contents/MacOS" "$OUT/Contents/Resources"
 xcrun swiftc -O -warnings-as-errors -target arm64-apple-macos12.0 \
-  -module-cache-path /tmp/ps5link-swift-cache App.swift TrafficGraph.swift Control.swift AdapterSelection.swift -o "$OUT/Contents/MacOS/PS5Link" \
+  -module-cache-path /tmp/ps5link-swift-cache App.swift SetupGuide.swift TrafficGraph.swift Control.swift AdapterSelection.swift -o "$OUT/Contents/MacOS/PS5Link" \
   -framework Cocoa -framework SystemConfiguration
 xcrun swiftc -O -warnings-as-errors -target arm64-apple-macos12.0 \
   -module-cache-path /tmp/ps5link-swift-cache NetworkWatch.swift AdapterSelection.swift \
@@ -19,7 +19,8 @@ xcrun swiftc -O -warnings-as-errors -target arm64-apple-macos12.0 \
   -o "$OUT/Contents/Resources/Controller" -framework Security -framework SystemConfiguration
 codesign --force --sign - --options runtime "$OUT/Contents/Resources/Controller"
 codesign --force --sign - --options runtime "$OUT/Contents/Resources/NetworkWatch"
-cp install-service.sh helper.sh 'Setup Guide.html' "$OUT/Contents/Resources/"
+cp install-service.sh helper.sh "$OUT/Contents/Resources/"
+rm -f "$OUT/Contents/Resources/Setup Guide.html"
 chmod 755 "$OUT/Contents/MacOS/PS5Link" "$OUT/Contents/Resources/helper.sh"
 cat > "$OUT/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -31,8 +32,8 @@ cat > "$OUT/Contents/Info.plist" <<'EOF'
 <key>CFBundleExecutable</key><string>PS5Link</string>
 <key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.7</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>1.8</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>

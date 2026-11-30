@@ -20,13 +20,13 @@ Signature integrity and Gatekeeper acceptance are separate checks. Report the ac
 
 ## Wrong port or waiting for Ethernet
 
-Use version 1.7 or later and leave **Automatic** selected. Connect the PS5 directly to the monitor/adapter’s Ethernet port. Ensure the monitor’s USB upstream connection or KVM is assigned to the Mac, even if its display input is the PS5.
+Leave **Automatic** selected. Connect the PS5 directly to the monitor/adapter’s Ethernet port. Ensure the monitor’s USB upstream connection or KVM is assigned to the Mac, even if its display input is the PS5.
 
 Automatic mode follows a suitable connected port and resumes after reconnection. With multiple eligible Ethernet connections, choose the PS5 adapter manually. A manual override follows that adapter’s physical identity; choose Automatic again to permit replacement with another adapter.
 
 ## Internet Sharing warning while the switch is off
 
-Version 1.6.1 fixed false conflicts caused by a missing Internet Sharing preferences file or a Boolean `false` value. Replace older builds and approve the helper update. Genuine macOS Internet Sharing conflicts still require turning that service off. Screen Sharing is unrelated.
+Check **System Settings → General → Sharing → Internet Sharing**. If it’s on, turn off Internet Sharing before starting PS5 Link. If it’s already off and the current app still reports a conflict, open **Diagnostics** in PS5 Link and include the relevant status when reporting the issue.
 
 ## Administrator prompt after updating
 
@@ -34,7 +34,13 @@ Expected: this local build pins authorization to an exact approved executable. S
 
 ## PS5 has no internet or NAT Type 3
 
-Check the manual PS5 settings in the README and test its connection. Verify that the Mac itself has working Wi-Fi and that a VPN has not replaced the internet route. “Sharing is on” is local routing status, not proof of console connectivity. Upstream NAT/firewall restrictions cannot be removed by this app.
+Compare the console’s wired settings with the [setup guide](setup.md#3-configure-wired-lan-on-the-ps5). Verify that the Mac itself has working Wi-Fi and check whether a VPN has replaced its internet route. If you’re returning the PS5 to an ordinary Ethernet network, switch its IP and DNS settings back to **Automatic**.
+
+NAT Type 3 can still allow game downloads. Matchmaking, voice chat, and other peer-to-peer features may depend on your university or ISP’s network policies.
+
+## Downloads stop after the Mac sleeps
+
+Check the [sleep and Keep Awake instructions](setup.md#downloads-and-sleep), then check that the monitor or Ethernet adapter is still connected. In Automatic mode, sharing resumes when the Mac is awake and Wi-Fi and a suitable Ethernet connection return.
 
 ## Menu stays open
 
