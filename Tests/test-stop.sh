@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-source "$(dirname "$0")/helper.sh"
+source "$(dirname "$0")/../Sources/SharingService/helper.sh"
 SESSION=$(mktemp -d /tmp/ps5link-stop.XXXXXX)
 trap 'rm -rf "$SESSION"' EXIT
 ensure_session_directory() { :; }
