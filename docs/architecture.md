@@ -4,15 +4,16 @@
 
 | File | Responsibility |
 | --- | --- |
-| `App.swift` | Native AppKit window, NSStatusItem/NSMenu, service client, status and transfer-rate display |
-| `AdapterSelection.swift` | Shared Ethernet discovery and selection policy; debounced UI network notifications |
-| `TrafficGraph.swift` | Bounded in-memory 60-second graph; no independent networking or timer |
-| `Control.swift` | Bounded Unix-socket protocol and finite request validation |
-| `Controller.swift` | Root controller; peer authentication and fixed helper invocation |
-| `NetworkWatch.swift` | Network-change observer and adapter-selector command used by the worker |
-| `helper.sh` | Session lifecycle, PF NAT, interface alias, forwarding ownership, recovery and cleanup |
-| `install-service.sh` | Administrator-authorized install/update/uninstall |
-| `Icon.swift`, `package-icon.py` | Build-time app-icon generation |
+| [App.swift](../Sources/App/App.swift) | Native AppKit window, menu, service client, and transfer rates |
+| [SetupGuide.swift](../Sources/App/SetupGuide.swift) | Offline setup window and copyable PS5 settings |
+| [TrafficGraph.swift](../Sources/App/TrafficGraph.swift) | In-memory 60-second traffic graph |
+| [AdapterSelection.swift](../Sources/Shared/AdapterSelection.swift) | Shared Ethernet discovery, selection policy, and UI network notifications |
+| [Control.swift](../Sources/Shared/Control.swift) | Unix-socket protocol and request validation |
+| [Controller.swift](../Sources/SharingService/Controller.swift) | Root controller, peer authentication, and helper invocation |
+| [NetworkWatch.swift](../Sources/SharingService/NetworkWatch.swift) | Network-change observer and adapter selector used by the worker |
+| [helper.sh](../Sources/SharingService/helper.sh) | Session lifecycle, PF NAT, interface alias, forwarding ownership, recovery, and cleanup |
+| [install-service.sh](../Sources/SharingService/install-service.sh) | Administrator-authorized service installation, updates, and removal |
+| [Icon.swift](../scripts/Icon.swift), [package-icon.py](../scripts/package-icon.py) | Build-time app-icon generation |
 
 ## Data path
 

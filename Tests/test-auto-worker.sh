@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-source "$(dirname "$0")/helper.sh"
+source "$(dirname "$0")/../Sources/SharingService/helper.sh"
 SESSION=$(mktemp -d /tmp/ps5link-auto-test.XXXXXX)
 trap 'rm -rf "$SESSION"' EXIT
 put mode auto; put wifi en0; put mac aa:aa:aa:aa:aa:aa; put current_lan en3; put old_forwarding 0

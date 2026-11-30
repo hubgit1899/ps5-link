@@ -7,7 +7,8 @@ import subprocess
 import sys
 import tempfile
 
-source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name('helper.sh')
+source = (Path(sys.argv[1]) if len(sys.argv) > 1 else
+          Path(__file__).resolve().parents[1] / 'Sources/SharingService/helper.sh')
 match = re.search(r'^builtin_sharing\(\) \{\n.*?^\}', source.read_text(), re.M | re.S)
 assert match, 'Sharing-state function not found'
 cases = [('boolean off', False, '0'), ('integer off', 0, '0'),

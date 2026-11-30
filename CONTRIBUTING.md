@@ -7,7 +7,7 @@ Describe a reproducible problem in an issue before proposing a broad redesign. F
 Build on Apple Silicon with macOS 12+, Apple Command Line Tools/Xcode and Python 3:
 
 ```bash
-bash build.sh
+bash scripts/build.sh
 ```
 
 The build runs the app self-tests, adapter-selection tests, plist regression tests, mocked worker recovery/rollback tests, and the stop-cleanup regression. Tests must not modify the developer’s live networking or install privileged services.

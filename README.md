@@ -61,7 +61,7 @@ On an Apple Silicon Mac with Xcode or Apple Command Line Tools and Python 3:
 ```bash
 git clone https://github.com/hubgit1899/ps5-link.git
 cd ps5-link
-bash build.sh
+bash scripts/build.sh
 ```
 
 The app is written to `build/PS5 Link.app`. The build also runs the automated tests and verifies the code signature. It does **not** install the privileged service or modify live network settings. No package-manager dependencies are required.
@@ -71,10 +71,21 @@ GitHub Actions builds, tests, and packages changes on an Apple Silicon runner fo
 To create a distributable archive after building:
 
 ```bash
-python3 package-release.py
+python3 scripts/package-release.py
 ```
 
 The ZIP and SHA-256 checksum are written to `dist/`. The archive includes the app with its native Setup Guide, MIT license, and public source.
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [Sources/App](Sources/App) | macOS windows, setup guide, and menu bar |
+| [Sources/SharingService](Sources/SharingService) | Background service, network watcher, and installer |
+| [Sources/Shared](Sources/Shared) | Adapter selection and communication with the sharing service |
+| [Tests](Tests) | Adapter and sharing regression tests |
+| [scripts](scripts) | Build, icon generation, and release packaging |
+| [docs](docs) | Setup, troubleshooting, and architecture |
 
 ## Scope and known limitations
 

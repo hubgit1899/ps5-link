@@ -6,21 +6,29 @@ from pathlib import Path
 import subprocess
 import zipfile
 
-repo = Path(__file__).resolve().parent
+repo = Path(__file__).resolve().parents[1]
 app = repo / 'build' / 'PS5 Link.app'
 if not app.is_dir():
-    raise SystemExit('Run bash build.sh before packaging.')
+    raise SystemExit('Run bash scripts/build.sh before packaging.')
 subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
 version = plistlib.loads((app / 'Contents/Info.plist').read_bytes())['CFBundleShortVersionString']
 output = repo / 'dist'
 output.mkdir(exist_ok=True)
 archive = output / f'PS5-Link-{version}-Apple-Silicon.zip'
 root = 'PS5 Link — Apple Silicon/'
-source = sorted(p for p in repo.iterdir() if p.is_file() and
-                (p.suffix in {'.swift', '.sh', '.py', '.md', '.html'} or
-                 p.name in {'LICENSE', '.gitignore', '.gitattributes'}))
-for folder in ('docs', '.github'):
-    source += sorted(p for p in (repo / folder).rglob('*') if p.is_file())
+root_files = ('.gitattributes', '.gitignore', 'CHANGELOG.md', 'CONTRIBUTING.md',
+              'LICENSE', 'README.md', 'SECURITY.md')
+source = [repo / name for name in root_files]
+source_folders = {
+    'Sources': {'.swift', '.sh'},
+    'Tests': {'.swift', '.sh', '.py'},
+    'scripts': {'.swift', '.sh', '.py'},
+    'docs': {'.md'},
+    '.github/workflows': {'.yml', '.yaml'},
+}
+for folder, extensions in source_folders.items():
+    source.extend(sorted(p for p in (repo / folder).rglob('*')
+                         if p.is_file() and p.suffix in extensions))
 with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
     for p in sorted(app.rglob('*')):
         if p.is_file():

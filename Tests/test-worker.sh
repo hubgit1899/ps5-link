@@ -1,7 +1,7 @@
 #!/bin/bash
 # Integration harness: every networking command is replaced by a local fixture.
 set -euo pipefail
-source "$(dirname "$0")/helper.sh"
+source "$(dirname "$0")/../Sources/SharingService/helper.sh"
 SESSION=$(mktemp -d /tmp/ps5link-test.XXXXXX)
 TESTROOT=$SESSION
 printf '%s\n' "$SESSION"
